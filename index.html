@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>כלב ללטף</title>
+<meta name="claude:search" content="משחק חיית מחמד וירטואלית: כלב מצויר בסגנון מדבקות שמלטפים באצבע, בעכבר או בתנועת יד מול המצלמה. ליטופים מרוויחים עצמות וניקוד, עולים ברמות וקונים בחנות חטיפים ואביזרים כמו כובע, משקפי שמש וכתר. כשמראים לו אצבע משולשת הוא מתעצבן ונובח.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#3d5cff,#141b4d);--ink:#111;--paper:light-dark(#fff,#fdf6ff);--pink:#ff7ad9;--yel:#ffe14d;--lime:#b8f35a;--red:#ff4040;--fur:#e39a4f;--fur2:#9b5726;--cream:#ffd9a8;--sh:4px 4px 0 #111}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Fredoka,Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh;transition:background .3s;
+ background-image:radial-gradient(#fff2 2px,transparent 2.5px);background-size:26px 26px}
+body.angry{background-color:#d62839}
+.wrap{max-width:1000px;margin:auto;padding:0 14px}
+header{padding-top:16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:clamp(40px,10vw,64px);line-height:1;font-weight:700;color:var(--yel);-webkit-text-stroke:2px #111;text-shadow:4px 4px 0 #111;transform:rotate(-2deg)}
+.tag{background:var(--pink);border:3px solid #111;box-shadow:var(--sh);border-radius:14px;padding:4px 12px;font-weight:600;transform:rotate(3deg);display:inline-block}
+#camrow{display:flex;gap:10px;align-items:center}
+#cam{position:relative;width:130px;border-radius:14px;border:3px solid #111;overflow:hidden;aspect-ratio:4/3;display:none}
+#cam video,#cam canvas{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1);object-fit:cover}
+/* HUD */
+#hud{position:sticky;top:0;z-index:4;padding:10px 0;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:8px}
+.chip{background:var(--paper);border:3px solid #111;box-shadow:var(--sh);border-radius:16px;padding:6px 12px;display:flex;flex-direction:column;justify-content:center}
+.chip b{font-size:13px;font-weight:600;opacity:.7}
+.chip .v{font-size:20px;font-weight:700;line-height:1.1;white-space:nowrap}
+#bones{background:var(--yel);flex-direction:row;align-items:center;gap:6px}
+#bones svg{width:30px;flex:none}
+.meter{height:12px;border-radius:8px;background:#0002;overflow:hidden;margin-top:4px;border:2px solid #111}
+.meter i{display:block;height:100%;width:50%;background:var(--pink);transition:width .3s}
+#xpbar{background:var(--lime)}
+body.angry #bar{background:var(--red)}
+/* stage */
+#dogwrap{position:relative;width:min(100%,600px);margin:4px auto 0;aspect-ratio:1/.82;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#blob{position:absolute;inset:auto 2% 0;height:26%;background:var(--yel);border:3px solid #111;border-radius:50%;box-shadow:var(--sh)}
+svg#dog{position:relative;width:100%;height:100%;overflow:visible}
+#dog .o{stroke:#111;stroke-width:6;stroke-linejoin:round}
+#bubble{position:absolute;top:0;inset-inline-start:2%;z-index:2;background:var(--paper);border:3px solid #111;box-shadow:var(--sh);padding:6px 16px;border-radius:20px 20px 20px 4px;font-weight:700;font-size:clamp(18px,4vw,26px);transform:scale(0) rotate(-4deg);transition:transform .18s}
+#bubble.show{transform:scale(1) rotate(-4deg)}
+#hand{position:fixed;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;border:4px solid #111;background:#fff8;pointer-events:none;display:none;z-index:9}
+#hand.on{background:var(--pink)}#hand.bad{background:var(--red)}
+.fx{position:absolute;pointer-events:none;font-weight:700;font-size:30px;color:var(--pink);-webkit-text-stroke:1.5px #111;animation:up 1.2s ease-out forwards;z-index:3}
+.fx.b{color:var(--yel);font-size:24px}
+@keyframes up{to{transform:translateY(-120px) scale(1.3);opacity:0}}
+.snack{position:absolute;width:80px;margin:-40px 0 0 -40px;z-index:3;transition:left .6s cubic-bezier(.3,1.4,.6,1),top .6s cubic-bezier(.3,1.4,.6,1),transform .6s,opacity .3s}
+/* dog moods */
+#tail{transform-origin:520px 330px;animation:wag 1.2s ease-in-out infinite}
+body.happy #tail{animation-duration:.22s}
+body.angry #tail{animation:none;transform:rotate(30deg)}
+@keyframes wag{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(18deg)}}
+#headg{transform-origin:300px 300px;transition:transform .3s}
+body.happy #headg{transform:rotate(-8deg)}
+body.chew #headg{animation:chew .18s 6}
+@keyframes chew{50%{transform:translateY(8px) rotate(-3deg)}}
+body.angry #dogall{animation:shake .12s linear infinite}
+@keyframes shake{50%{transform:translateX(5px)}}
+.e-happy,.e-angry,#tongue,#teeth,#brows{opacity:0}
+body.happy .e-happy,body.happy #tongue,body.chew .e-happy{opacity:1}
+body.happy .e-norm,body.chew .e-norm{opacity:0}
+body.angry .e-angry,body.angry #teeth,body.angry #brows{opacity:1}
+body.angry .e-norm,body.angry .e-happy,body.angry #tongue{opacity:0}
+#earL,#earR{transition:transform .3s;transform-box:fill-box;transform-origin:50% 10%}
+body.angry #earL{transform:rotate(-25deg)}body.angry #earR{transform:rotate(25deg)}
+body.happy #earL{animation:flop .5s infinite}body.happy #earR{animation:flop .5s infinite reverse}
+@keyframes flop{50%{transform:rotate(8deg)}}
+.acc{display:none}
+/* shop */
+section{margin:22px 0}
+h2{font-size:clamp(28px,6vw,40px);line-height:1;margin:0 0 12px;color:#fff;-webkit-text-stroke:1.5px #111;text-shadow:3px 3px 0 #111}
+h3{margin:14px 0 8px;font-size:20px;color:#fff;text-shadow:2px 2px 0 #111}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}
+.item{background:var(--paper);border:3px solid #111;box-shadow:var(--sh);border-radius:18px;padding:10px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
+.item:nth-child(3n+1){transform:rotate(-1deg)}.item:nth-child(3n+2){transform:rotate(1deg)}
+.item svg{width:68px;height:68px}
+.item .n{font-weight:700}
+.item small{font-size:13px;opacity:.7;min-height:18px}
+.item.lock{opacity:.6}
+button{font:inherit;font-weight:700;min-height:44px;padding:6px 16px;border-radius:14px;border:3px solid #111;background:var(--lime);color:#111;cursor:pointer;box-shadow:3px 3px 0 #111;transition:transform .08s,box-shadow .08s}
+button:active{transform:translate(3px,3px);box-shadow:none}
+button:disabled{background:#ddd;cursor:not-allowed}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.item button{width:100%;margin-top:6px}
+button.on{background:var(--pink)}
+#start{background:var(--yel)}
+.tips{background:var(--paper);border:3px solid #111;box-shadow:var(--sh);border-radius:18px;padding:12px 16px}
+.tips ul{margin:0;padding-inline-start:20px}
+#status{color:#fff;font-size:14px;text-shadow:1px 1px 0 #111}
+#toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,150%);background:var(--yel);border:3px solid #111;box-shadow:var(--sh);border-radius:16px;padding:8px 18px;font-weight:700;z-index:10;transition:transform .25s;white-space:nowrap}
+#toast.show{transform:translate(-50%,0)}
+footer{color:#fff;font-size:14px;padding:10px 0 30px;text-shadow:1px 1px 0 #111}
+@media(max-width:520px){#hud{grid-template-columns:auto minmax(0,1fr)}#hud .mood{grid-column:1/-1}.chip .v{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>בוני</h1></div>
+  <span class="tag">ליטופים = עצמות</span>
+  <div id="camrow">
+    <div id="cam"><video id="vid" playsinline muted></video><canvas id="dbg"></canvas></div>
+    <div><button id="start">מצלמה</button></div>
+  </div>
+</header>
+<div id="status">גוררים את האצבע על בוני כדי ללטף</div>
+
+<div id="hud">
+  <div class="chip" id="bones"><svg viewBox="0 0 100 50"><path class="o" d="M20 12a10 10 0 0 1 16 4h28a10 10 0 1 1 16 9a10 10 0 1 1-16 9H36a10 10 0 1 1-16-9a10 10 0 0 1 0-13z" fill="#fff" stroke="#111" stroke-width="5"/></svg><span class="v" id="bonesN">0</span></div>
+  <div class="chip"><b id="lvlName">רמה 1</b><div class="meter"><i id="xpbar"></i></div></div>
+  <div class="chip mood"><b>מצב רוח: <span id="mood">רגוע</span></b><div class="meter"><i id="bar"></i></div></div>
+</div>
+
+<div id="dogwrap">
+  <div id="blob"></div>
+  <div id="bubble"></div>
+  <svg id="dog" viewBox="0 0 640 520" aria-label="כלב מצויר">
+    <g id="dogall">
+      <g id="tail"><path class="o" d="M515 335 Q600 300 590 220 Q585 200 572 214 Q575 290 505 315Z" fill="var(--fur2)"/></g>
+      <rect class="o" x="255" y="380" width="50" height="95" rx="24" fill="var(--fur)"/>
+      <rect class="o" x="455" y="380" width="50" height="95" rx="24" fill="var(--fur)"/>
+      <ellipse class="o" cx="280" cy="470" rx="34" ry="15" fill="var(--cream)"/>
+      <ellipse class="o" cx="480" cy="470" rx="34" ry="15" fill="var(--cream)"/>
+      <ellipse class="o" cx="380" cy="350" rx="160" ry="100" fill="var(--fur)"/>
+      <ellipse cx="380" cy="385" rx="90" ry="48" fill="var(--cream)"/>
+      <!-- neck accessories -->
+      <g class="acc" id="a-collar"><path class="o" d="M205 315 Q300 370 395 315 L400 338 Q300 395 200 338Z" fill="#ff4040"/><circle class="o" cx="300" cy="372" r="16" fill="#ffe14d"/></g>
+      <g class="acc" id="a-bandana"><path class="o" d="M200 318 Q300 360 400 318 L300 420Z" fill="#3d5cff"/><circle cx="270" cy="350" r="6" fill="#fff"/><circle cx="330" cy="350" r="6" fill="#fff"/><circle cx="300" cy="385" r="6" fill="#fff"/></g>
+      <g id="headg">
+        <path class="o" id="earL" d="M175 150 Q120 170 130 290 Q150 320 185 285 Q200 220 210 165Z" fill="var(--fur2)"/>
+        <path class="o" id="earR" d="M405 150 Q460 170 450 290 Q430 320 395 285 Q380 220 370 165Z" fill="var(--fur2)"/>
+        <circle class="o" cx="290" cy="215" r="125" fill="var(--fur)"/>
+        <ellipse cx="290" cy="285" rx="78" ry="56" fill="var(--cream)"/>
+        <ellipse cx="212" cy="262" rx="20" ry="11" fill="#ff7ad9" class="e-happy"/>
+        <ellipse cx="368" cy="262" rx="20" ry="11" fill="#ff7ad9" class="e-happy"/>
+        <g class="e-norm"><circle cx="245" cy="200" r="17" fill="#111"/><circle cx="335" cy="200" r="17" fill="#111"/><circle cx="251" cy="193" r="6" fill="#fff"/><circle cx="341" cy="193" r="6" fill="#fff"/></g>
+        <g class="e-happy" fill="none" stroke="#111" stroke-width="8" stroke-linecap="round"><path d="M228 205 Q245 183 262 205"/><path d="M318 205 Q335 183 352 205"/></g>
+        <g class="e-angry"><circle cx="245" cy="207" r="12" fill="#111"/><circle cx="335" cy="207" r="12" fill="#111"/></g>
+        <g id="brows" stroke="#111" stroke-width="10" stroke-linecap="round"><path d="M222 170 L268 192"/><path d="M358 170 L312 192"/></g>
+        <ellipse cx="290" cy="258" rx="26" ry="17" fill="#111"/>
+        <path d="M290 272 L290 290 M290 290 Q270 310 255 295 M290 290 Q310 310 325 295" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" class="e-norm"/>
+        <g id="tongue"><path class="o" d="M264 296 Q290 318 316 296 Q316 345 290 345 Q264 345 264 296Z" fill="#ff5c8a"/><path d="M290 272 L290 290 M290 290 Q270 305 255 295 M290 290 Q310 305 325 295" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round"/></g>
+        <g id="teeth"><path class="o" d="M245 300 Q290 280 335 300 Q330 332 290 334 Q250 332 245 300Z" fill="#5a0d12"/><path d="M252 300 L262 316 L272 296 L282 314 L290 293 L298 314 L308 296 L318 316 L328 300Z" fill="#fff"/></g>
+        <!-- head / eye accessories -->
+        <g class="acc" id="a-glasses"><rect class="o" x="210" y="180" width="72" height="46" rx="16" fill="#111"/><rect class="o" x="298" y="180" width="72" height="46" rx="16" fill="#111"/><path d="M282 196 L298 196" stroke="#111" stroke-width="8"/><path d="M222 192 L240 192" stroke="#ff7ad9" stroke-width="6" stroke-linecap="round"/><path d="M310 192 L328 192" stroke="#ff7ad9" stroke-width="6" stroke-linecap="round"/></g>
+        <g class="acc" id="a-hat"><path class="o" d="M235 112 L300 -10 L345 118 Q290 135 235 112Z" fill="#ff7ad9"/><path d="M262 62 L322 72 M249 88 L334 98" stroke="#ffe14d" stroke-width="12"/><circle class="o" cx="300" cy="-14" r="16" fill="#b8f35a"/></g>
+        <g class="acc" id="a-crown"><path class="o" d="M220 110 L230 40 L262 80 L290 25 L318 80 L350 40 L360 110 Q290 128 220 110Z" fill="#ffe14d"/><circle class="o" cx="290" cy="90" r="10" fill="#ff4040"/><circle class="o" cx="248" cy="96" r="8" fill="#3d5cff"/><circle class="o" cx="332" cy="96" r="8" fill="#3d5cff"/></g>
+      </g>
+    </g>
+  </svg>
+</div>
+
+<section>
+  <h2>החנות של בוני</h2>
+  <h3>חטיפים (משמחים אותו ומרגיעים כשהוא עצבני)</h3>
+  <div class="grid" id="snacks"></div>
+  <h3>אביזרים (קונים פעם אחת, לובשים מתי שרוצים)</h3>
+  <div class="grid" id="gear"></div>
+</section>
+
+<section class="tips">
+  <ul>
+    <li>מלטפים את הראש או הגב ומרוויחים עצמות ונקודות חברות.</li>
+    <li>כל רמה פותחת פריטים חדשים בחנות.</li>
+    <li>מראים לו אצבע משולשת? הוא נעלב ומאבד מצב רוח. חטיף מרגיע אותו.</li>
+  </ul>
+  <p style="margin:10px 0 0"><button id="rude">לנסות: אצבע משולשת</button> <button id="reset" style="background:var(--paper)">להתחיל מחדש</button></p>
+</section>
+<footer>ההתקדמות נשמרת בדפדפן הזה.</footer>
+</div>
+<div id="hand"></div>
+<div id="toast"></div>
+
+<script type="module">
+{
+const $ = id => document.getElementById(id);
+const wrap = $('dogwrap'), hand = $('hand'), bubble = $('bubble'), status = $('status');
+
+// ---- catalogue ----
+const ICON = {
+  biscuit:'<path class="o" d="M14 30a10 10 0 0 1 16-6h40a10 10 0 1 1 10 14a10 10 0 1 1-10 14H30a10 10 0 1 1-16-8a10 10 0 0 1 0-14z" fill="#e8b46a" stroke="#111" stroke-width="4"/><circle cx="40" cy="38" r="3" fill="#9b5726"/><circle cx="56" cy="34" r="3" fill="#9b5726"/>',
+  sausage:'<rect x="8" y="30" width="84" height="30" rx="15" fill="#d9534f" stroke="#111" stroke-width="4"/><path d="M30 38 l8 14 M50 38 l8 14 M70 38 l8 14" stroke="#a33" stroke-width="4"/>',
+  bigbone:'<path d="M12 28a12 12 0 0 1 20-6h36a12 12 0 1 1 14 18a12 12 0 1 1-14 18H32a12 12 0 1 1-20-12a12 12 0 0 1 0-18z" fill="#fff" stroke="#111" stroke-width="4"/>',
+  steak:'<path d="M20 30 Q30 10 60 16 Q90 22 84 50 Q78 80 44 76 Q10 72 20 30Z" fill="#c0392b" stroke="#111" stroke-width="4"/><path d="M34 40 Q50 30 66 44" fill="none" stroke="#fff" stroke-width="5"/><circle cx="58" cy="58" r="7" fill="#fff" stroke="#111" stroke-width="3"/>',
+  cake:'<rect x="14" y="44" width="72" height="40" rx="8" fill="#ff7ad9" stroke="#111" stroke-width="4"/><path d="M14 56 Q26 64 38 56 Q50 64 62 56 Q74 64 86 56" fill="none" stroke="#fff" stroke-width="5"/><rect x="46" y="22" width="8" height="22" fill="#ffe14d" stroke="#111" stroke-width="3"/><path d="M50 8 Q58 16 50 22 Q42 16 50 8Z" fill="#ff4040"/>',
+  collar:'<path d="M14 40 Q50 64 86 40 L88 52 Q50 80 12 52Z" fill="#ff4040" stroke="#111" stroke-width="4"/><circle cx="50" cy="72" r="10" fill="#ffe14d" stroke="#111" stroke-width="4"/>',
+  bandana:'<path d="M10 30 Q50 48 90 30 L50 86Z" fill="#3d5cff" stroke="#111" stroke-width="4"/><circle cx="40" cy="46" r="4" fill="#fff"/><circle cx="60" cy="46" r="4" fill="#fff"/><circle cx="50" cy="64" r="4" fill="#fff"/>',
+  hat:'<path d="M26 86 L50 14 L74 86Z" fill="#ff7ad9" stroke="#111" stroke-width="4"/><path d="M38 50 L62 54 M32 68 L68 72" stroke="#ffe14d" stroke-width="7"/><circle cx="50" cy="12" r="9" fill="#b8f35a" stroke="#111" stroke-width="4"/>',
+  glasses:'<rect x="6" y="34" width="38" height="28" rx="10" fill="#111"/><rect x="56" y="34" width="38" height="28" rx="10" fill="#111"/><path d="M44 42 H56" stroke="#111" stroke-width="5"/><path d="M14 42 h10 M64 42 h10" stroke="#ff7ad9" stroke-width="4" stroke-linecap="round"/>',
+  crown:'<path d="M10 80 L16 24 L36 50 L50 14 L64 50 L84 24 L90 80Z" fill="#ffe14d" stroke="#111" stroke-width="4"/><circle cx="50" cy="62" r="7" fill="#ff4040" stroke="#111" stroke-width="3"/>'
+};
+const SNACKS = [
+  {id:'biscuit', name:'ביסקוויט', price:10, joy:15, xp:3, lvl:1},
+  {id:'sausage', name:'נקניקייה', price:25, joy:30, xp:8, lvl:2},
+  {id:'bigbone', name:'עצם ענקית', price:60, joy:50, xp:20, lvl:3},
+  {id:'steak', name:'סטייק', price:120, joy:80, xp:40, lvl:4},
+  {id:'cake', name:'עוגת מסיבה', price:250, joy:100, xp:90, lvl:5}
+];
+const GEAR = [
+  {id:'collar', name:'קולר אדום', price:40, lvl:1, slot:'neck'},
+  {id:'bandana', name:'בנדנה', price:90, lvl:2, slot:'neck'},
+  {id:'hat', name:'כובע מסיבה', price:150, lvl:3, slot:'head'},
+  {id:'glasses', name:'משקפי שמש', price:260, lvl:4, slot:'eyes'},
+  {id:'crown', name:'כתר', price:500, lvl:6, slot:'head'}
+];
+const LEVELS = [0,25,70,150,280,460,720,1100];
+const LNAMES = ['זרים','מכירים','חברים','חברים טובים','החבר הכי טוב','נשמות תאומות','אגדה','אגדה+'];
+
+// ---- saved state ----
+const KEY = 'bonny-dog-v1';
+let S = {bones:0, xp:0, owned:[], wear:{}};
+const hot = window.claude?.hot;
+try{ Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); }catch(e){}
+if(hot?.data?.S) Object.assign(S, hot.data.S);
+hot?.snapshot?.(() => ({S}));
+let saveT;
+const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }, 300); };
+
+const level = () => { let l = 0; while(l < LEVELS.length-1 && S.xp >= LEVELS[l+1]) l++; return l+1; };
+
+// ---- ui helpers ----
+let joy = 50, angryUntil = 0, chewUntil = 0, last = null, lastT = performance.now(), bubbleT = 0, fxT = 0, rudeSince = 0, petAcc = 0, prevLvl = level();
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const happyLines = ['איזה כיף!','עוד! עוד!','אני אוהב אותך','ווף ווף ♥','ממממ, שם בדיוק'];
+const angryLines = ['גררררר!','מה זה הדבר הזה?!','ווף! ווף! ווף!','לא יפה!','נעלבתי'];
+const yumLines = ['יאמי!','טעים טעים!','עוד אחד?','ממממ!'];
+function say(t){ bubble.textContent = t; bubble.classList.add('show'); bubbleT = performance.now() + 1600; }
+let toastT;
+function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2200); }
+function fx(x, y, txt, cls=''){
+  const r = wrap.getBoundingClientRect(), e = document.createElement('div');
+  e.className = 'fx ' + cls; e.textContent = txt;
+  e.style.left = (x - r.left - 12) + 'px'; e.style.top = (y - r.top - 20) + 'px';
+  wrap.appendChild(e); setTimeout(() => e.remove(), 1200);
+}
+let ac;
+function sound(type){
+  try{
+    ac ??= new AudioContext();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+    o.connect(g); g.connect(ac.destination);
+    const p = {growl:['sawtooth',90,70,.18,.7], bark:['square',520,260,.12,.15], yum:['triangle',600,900,.12,.15], coin:['triangle',900,1400,.08,.12]}[type];
+    o.type = p[0]; o.frequency.setValueAtTime(p[1],t); o.frequency.exponentialRampToValueAtTime(p[2],t+p[4]);
+    g.gain.setValueAtTime(p[3],t); g.gain.exponentialRampToValueAtTime(.001,t+p[4]+.05); o.start(t); o.stop(t+p[4]+.06);
+  }catch(e){}
+}
+
+function getAngry(){
+  const now = performance.now();
+  if(now > angryUntil){ say(pick(angryLines)); sound('growl'); setTimeout(() => sound('bark'), 500); setTimeout(() => sound('bark'), 700); }
+  angryUntil = now + 3500; joy = Math.max(0, joy - 30);
+}
+
+function overDog(x, y){
+  const r = wrap.getBoundingClientRect();
+  const u = (x - r.left)/r.width*640, v = (y - r.top)/r.height*520;
+  return Math.hypot(u-290, v-215) < 140 || ((u-380)/165)**2 + ((v-350)/105)**2 < 1;
+}
+function pet(x, y){
+  const now = performance.now();
+  hand.style.display = 'block'; hand.style.left = x + 'px'; hand.style.top = y + 'px';
+  const on = overDog(x, y); hand.classList.toggle('on', on);
+  if(last && on && now > angryUntil){
+    const sp = Math.min(Math.hypot(x-last.x, y-last.y), 40);
+    if(sp > 2){
+      joy = Math.min(100, joy + sp*0.06);
+      petAcc += sp;
+      if(petAcc > 500){ petAcc = 0; S.bones++; S.xp++; fx(x, y, '+1', 'b'); sound('coin'); render(); save(); }
+      else if(now > fxT){ fx(x, y, '♥'); fxT = now + 300; }
+      if(joy > 75 && now > bubbleT + 1500) say(pick(happyLines));
+    }
+  }
+  last = {x, y};
+}
+
+// ---- shop ----
+function card(it, kind){
+  const lv = level(), locked = lv < it.lvl, owned = S.owned.includes(it.id), worn = S.wear[it.slot] === it.id;
+  let btn, sub;
+  if(locked){ btn = `<button disabled>נפתח ברמה ${it.lvl}</button>`; sub = ''; }
+  else if(kind === 'snack'){ btn = `<button data-buy="${it.id}" ${S.bones < it.price ? 'disabled' : ''}>${it.price} עצמות</button>`; sub = `+${it.joy} מצב רוח`; }
+  else if(owned){ btn = `<button data-wear="${it.id}" class="${worn ? 'on' : ''}">${worn ? 'להוריד' : 'ללבוש'}</button>`; sub = 'שלך'; }
+  else { btn = `<button data-buy="${it.id}" ${S.bones < it.price ? 'disabled' : ''}>${it.price} עצמות</button>`; sub = ''; }
+  return `<div class="item ${locked ? 'lock' : ''}"><svg viewBox="0 0 100 100">${ICON[it.id]}</svg><span class="n">${it.name}</span><small>${sub}</small>${btn}</div>`;
+}
+function render(){
+  const lv = level();
+  $('bonesN').textContent = S.bones;
+  const lo = LEVELS[lv-1], hi = LEVELS[lv] ?? LEVELS[lv-1] + 500;
+  $('lvlName').textContent = `רמה ${lv}: ${LNAMES[lv-1]}`;
+  $('xpbar').style.width = Math.min(100, (S.xp - lo) / (hi - lo) * 100) + '%';
+  $('snacks').innerHTML = SNACKS.map(s => card(s, 'snack')).join('');
+  $('gear').innerHTML = GEAR.map(g => card(g, 'gear')).join('');
+  for(const g of GEAR) $('a-' + g.id).style.display = S.wear[g.slot] === g.id ? 'inline' : 'none';
+  if(lv > prevLvl){ toast(`עלית לרמה ${lv}! פריטים חדשים בחנות`); say('אנחנו ' + LNAMES[lv-1] + '!'); }
+  prevLvl = lv;
+}
+function feed(it){
+  wrap.scrollIntoView({behavior:'smooth', block:'center'});
+  const s = document.createElement('div'); s.className = 'snack';
+  s.innerHTML = `<svg viewBox="0 0 100 100">${ICON[it.id]}</svg>`;
+  s.style.left = '10%'; s.style.top = '-10%'; s.style.transform = 'rotate(-40deg)';
+  wrap.appendChild(s);
+  setTimeout(() => { s.style.left = (290/640*100) + '%'; s.style.top = (300/520*100) + '%'; s.style.transform = 'rotate(0) scale(.7)'; }, 350);
+  setTimeout(() => {
+    s.style.opacity = 0; setTimeout(() => s.remove(), 300);
+    chewUntil = performance.now() + 1100; angryUntil = 0;
+    joy = Math.min(100, joy + it.joy); S.xp += it.xp;
+    say(pick(yumLines)); sound('yum');
+    const r = wrap.getBoundingClientRect();
+    for(let i = 0; i < 5; i++) setTimeout(() => fx(r.left + r.width*(.35 + Math.random()*.3), r.top + r.height*.4, '♥'), i*120);
+    render(); save();
+  }, 1000);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const id = b.dataset.buy, w = b.dataset.wear;
+  if(id){
+    const it = SNACKS.find(x => x.id === id) || GEAR.find(x => x.id === id);
+    if(S.bones < it.price) return;
+    S.bones -= it.price;
+    if(it.slot){ S.owned.push(it.id); S.wear[it.slot] = it.id; toast(`קנית ${it.name}!`); say('איך אני נראה?'); wrap.scrollIntoView({behavior:'smooth', block:'center'}); }
+    else feed(it);
+    render(); save();
+  } else if(w){
+    const it = GEAR.find(x => x.id === w);
+    S.wear[it.slot] = S.wear[it.slot] === w ? null : w;
+    render(); save();
+  }
+});
+$('rude').addEventListener('click', () => { wrap.scrollIntoView({behavior:'smooth', block:'center'}); getAngry(); });
+let resetArmed = false;
+$('reset').addEventListener('click', e => {
+  if(!resetArmed){ resetArmed = true; e.target.textContent = 'בטוח? ללחוץ שוב'; setTimeout(() => { resetArmed = false; e.target.textContent = 'להתחיל מחדש'; }, 3000); return; }
+  S = {bones:0, xp:0, owned:[], wear:{}}; prevLvl = 1; resetArmed = false; e.target.textContent = 'להתחיל מחדש'; render(); save(); toast('מתחילים מחדש');
+});
+
+// ---- main loop ----
+function loop(){
+  const now = performance.now(), dt = (now - lastT)/1000; lastT = now;
+  const angry = now < angryUntil, chew = now < chewUntil;
+  if(!angry) joy += (50 - joy) * dt * 0.05;
+  const B = document.body.classList;
+  B.toggle('angry', angry); B.toggle('chew', chew); B.toggle('happy', !angry && !chew && joy > 70);
+  $('bar').style.width = joy + '%';
+  $('mood').textContent = angry ? 'עצבני!!' : chew ? 'אוכל' : joy > 85 ? 'מאושר עד הגג' : joy > 70 ? 'נהנה' : joy > 35 ? 'רגוע' : 'קצת עצוב';
+  if(now > bubbleT) bubble.classList.remove('show');
+  requestAnimationFrame(loop);
+}
+render();
+requestAnimationFrame(loop);
+
+// pointer / touch petting
+let camOn = false;
+wrap.addEventListener('pointermove', e => { if(!camOn) pet(e.clientX, e.clientY); });
+const off = () => { if(!camOn){ hand.style.display = 'none'; last = null; } };
+wrap.addEventListener('pointerleave', off); wrap.addEventListener('pointerup', off); wrap.addEventListener('pointercancel', off);
+
+// ---- camera + hand tracking (works when the page is opened outside claude.ai) ----
+let framed = true; try{ framed = window.self !== window.top; }catch(e){}
+if(framed || !navigator.mediaDevices?.getUserMedia) $('camrow').style.display = 'none';
+const vid = $('vid'), dbg = $('dbg'), ctx = dbg.getContext('2d');
+const d = (a, b) => Math.hypot(a.x-b.x, a.y-b.y);
+const ext = (L, tip, pip) => d(L[tip], L[0]) > d(L[pip], L[0]) * 1.12;
+$('start').addEventListener('click', async () => {
+  status.textContent = 'טוען זיהוי ידיים…';
+  try{
+    const V = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/';
+    const vision = await import(V + 'vision_bundle.mjs');
+    const fs = await vision.FilesetResolver.forVisionTasks(V + 'wasm');
+    const lm = await vision.HandLandmarker.createFromOptions(fs, {
+      baseOptions:{ modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate:'GPU' },
+      runningMode:'VIDEO', numHands:1 });
+    vid.srcObject = await navigator.mediaDevices.getUserMedia({ video:{ width:640, height:480, facingMode:'user' } });
+    await vid.play();
+    $('cam').style.display = 'block'; $('start').style.display = 'none';
+    camOn = true; last = null;
+    status.textContent = 'המצלמה פועלת. מזיזים את היד מעל בוני';
+    let lastVT = -1;
+    const track = () => {
+      if(vid.currentTime !== lastVT){
+        lastVT = vid.currentTime;
+        const L = lm.detectForVideo(vid, performance.now()).landmarks?.[0];
+        dbg.width = vid.videoWidth; dbg.height = vid.videoHeight; ctx.clearRect(0, 0, dbg.width, dbg.height);
+        if(L){
+          ctx.fillStyle = '#ffe14d';
+          for(const p of L){ ctx.beginPath(); ctx.arc(p.x*dbg.width, p.y*dbg.height, 4, 0, 7); ctx.fill(); }
+          const rude = ext(L,12,10) && !ext(L,8,6) && !ext(L,16,14) && !ext(L,20,18);
+          if(rude){ rudeSince ||= performance.now(); if(performance.now() - rudeSince > 250) getAngry(); } else rudeSince = 0;
+          hand.classList.toggle('bad', rude);
+          pet((1 - L[9].x) * innerWidth, L[9].y * innerHeight);
+        } else { hand.style.display = 'none'; last = null; rudeSince = 0; }
+      }
+      requestAnimationFrame(track);
+    };
+    track();
+  }catch(err){ status.textContent = 'המצלמה לא נפתחה. אפשר ללטף באצבע.'; console.error(err); }
+});
+}
+</script>
+</body>
+</html>
