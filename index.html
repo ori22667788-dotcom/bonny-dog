@@ -100,7 +100,7 @@ footer{color:#fff;font-size:14px;padding:10px 0 30px;text-shadow:1px 1px 0 #111}
   <div><h1>בוני</h1></div>
   <span class="tag">ליטופים = עצמות</span>
   <div id="camrow">
-    <div id="cam"><video id="vid" playsinline muted></video><canvas id="dbg"></canvas></div>
+    <div id="cam"><video id="vid" playsinline muted></video><canvas id="overlay"></canvas></div>
     <div><button id="start">מצלמה</button></div>
   </div>
 </header>
@@ -360,7 +360,7 @@ wrap.addEventListener('pointerleave', off); wrap.addEventListener('pointerup', o
 // ---- camera + hand tracking (works when the page is opened outside claude.ai) ----
 let framed = true; try{ framed = window.self !== window.top; }catch(e){}
 if(framed || !navigator.mediaDevices?.getUserMedia) $('camrow').style.display = 'none';
-const vid = $('vid'), dbg = $('dbg'), ctx = dbg.getContext('2d');
+const vid = $('vid'), ov = $('overlay'), ctx = ov.getContext('2d');
 const d = (a, b) => Math.hypot(a.x-b.x, a.y-b.y);
 const ext = (L, tip, pip) => d(L[tip], L[0]) > d(L[pip], L[0]) * 1.12;
 $('start').addEventListener('click', async () => {
@@ -387,10 +387,10 @@ $('start').addEventListener('click', async () => {
       if(vid.currentTime !== lastVT){
         lastVT = vid.currentTime;
         const L = lm.detectForVideo(vid, performance.now()).landmarks?.[0];
-        dbg.width = vid.videoWidth; dbg.height = vid.videoHeight; ctx.clearRect(0, 0, dbg.width, dbg.height);
+        ov.width = vid.videoWidth; ov.height = vid.videoHeight; ctx.clearRect(0, 0, ov.width, ov.height);
         if(L){
           ctx.fillStyle = '#ffe14d';
-          for(const p of L){ ctx.beginPath(); ctx.arc(p.x*dbg.width, p.y*dbg.height, 4, 0, 7); ctx.fill(); }
+          for(const p of L){ ctx.beginPath(); ctx.arc(p.x*ov.width, p.y*ov.height, 4, 0, 7); ctx.fill(); }
           const rude = ext(L,12,10) && !ext(L,8,6) && !ext(L,16,14) && !ext(L,20,18);
           if(rude){ rudeSince ||= performance.now(); if(performance.now() - rudeSince > 250) getAngry(); } else rudeSince = 0;
           hand.classList.toggle('bad', rude);
