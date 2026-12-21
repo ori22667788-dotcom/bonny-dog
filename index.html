@@ -167,7 +167,7 @@ footer{color:#fff;font-size:14px;padding:10px 0 30px;text-shadow:1px 1px 0 #111}
   </ul>
   <p style="margin:10px 0 0"><button id="rude">לנסות: אצבע משולשת</button> <button id="reset" style="background:var(--paper)">להתחיל מחדש</button></p>
 </section>
-<footer>ההתקדמות נשמרת בדפדפן הזה.</footer>
+<footer>ההתקדמות נשמרת בדפדפן הזה. גרסה 4</footer>
 </div>
 <div id="hand"></div>
 <div id="toast"></div>
@@ -363,6 +363,7 @@ if(framed || !navigator.mediaDevices?.getUserMedia) $('camrow').style.display = 
 const vid = $('vid'), ov = $('overlay'), ctx = ov.getContext('2d');
 const d = (a, b) => Math.hypot(a.x-b.x, a.y-b.y);
 const ext = (L, tip, pip) => d(L[tip], L[0]) > d(L[pip], L[0]) * 1.12;
+const VER = 'v4';
 $('start').addEventListener('click', async () => {
   status.textContent = 'מבקש גישה למצלמה…';
   let step = 'מצלמה';
@@ -377,16 +378,21 @@ $('start').addEventListener('click', async () => {
     const make = delegate => vision.HandLandmarker.createFromOptions(fs, {
       baseOptions:{ modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate },
       runningMode:'VIDEO', numHands:1 });
-    let lm;
-    try{ lm = await make('GPU'); }catch(e){ lm = await make('CPU'); }
+    let lm, usedCPU = false;
+    try{ lm = await make('GPU'); }catch(e){ usedCPU = true; lm = await make('CPU'); }
     $('cam').style.display = 'block'; $('start').style.display = 'none';
     camOn = true; last = null;
-    status.textContent = 'המצלמה פועלת. מזיזים את היד מעל בוני';
+    status.textContent = 'המצלמה פועלת. מזיזים את היד מעל בוני (' + VER + ')';
     let lastVT = -1;
     const track = () => {
       if(vid.currentTime !== lastVT){
         lastVT = vid.currentTime;
-        const L = lm.detectForVideo(vid, performance.now()).landmarks?.[0];
+        let L;
+        try{ L = lm.detectForVideo(vid, performance.now()).landmarks?.[0]; }
+        catch(e){
+          if(!usedCPU){ usedCPU = true; status.textContent = 'עובר למצב זיהוי חלופי…'; make('CPU').then(x => { lm = x; status.textContent = 'המצלמה פועלת. מזיזים את היד מעל בוני (' + VER + ')'; requestAnimationFrame(track); }).catch(err => status.textContent = 'שגיאה בזיהוי: ' + (err?.message || err) + ' (' + VER + ')'); return; }
+          status.textContent = 'שגיאה בזיהוי: ' + (e?.message || e) + ' (' + VER + ')'; return;
+        }
         ov.width = vid.videoWidth; ov.height = vid.videoHeight; ctx.clearRect(0, 0, ov.width, ov.height);
         if(L){
           ctx.fillStyle = '#ffe14d';
@@ -400,7 +406,7 @@ $('start').addEventListener('click', async () => {
       requestAnimationFrame(track);
     };
     track();
-  }catch(err){ status.textContent = (step === 'מצלמה' ? 'אין גישה למצלמה' : 'זיהוי הידיים לא נטען') + ' (' + (err?.name || '') + ' ' + (err?.message || err) + '). אפשר ללטף באצבע.'; console.error(err); }
+  }catch(err){ status.textContent = (step === 'מצלמה' ? 'אין גישה למצלמה' : 'זיהוי הידיים לא נטען') + ' (' + (err?.name || '') + ' ' + (err?.message || err) + '). אפשר ללטף באצבע. (' + VER + ')'; console.error(err); }
 });
 }
 </script>
